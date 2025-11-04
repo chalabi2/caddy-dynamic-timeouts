@@ -1,0 +1,44 @@
+{
+  "name": "caddy-request-deadline",
+  "version": "0.1.0",
+  "description": "Caddy v2 request/response deadline handler with tier-based timeouts and optional body write deadlines.",
+  "author": "chalabi",
+  "homepage": "https://github.com/chalabi2/caddy-request-deadline",
+  "repository": "https://github.com/chalabi2/caddy-request-deadline",
+  "license": "MIT",
+  "keywords": [
+    "caddy",
+    "plugin",
+    "timeout",
+    "deadline",
+    "reverse-proxy",
+    "http",
+    "middleware"
+  ],
+  "caddy": {
+    "module_id": "http.handlers.request_deadline",
+    "go_module": "github.com/chalabi2/caddy-request-deadline",
+    "directive": "request_deadline"
+  },
+  "compatibility": {
+    "caddy": ">=2.7.0",
+    "go": ">=1.21"
+  },
+  "features": [
+    "Dynamic per-request deadlines via tier mapping",
+    "Flexible sources: placeholder, header, query, cookie, literal",
+    "Min/max timeout clamping",
+    "Optional per-response body write deadlines with status filtering",
+    "Skip WebSocket, gRPC, and specified methods",
+    "Observability headers for deadlines"
+  ],
+  "architecture": {
+    "pattern": "http_middleware",
+    "deadline_application": "context_with_timeout_and_write_deadline"
+  },
+  "use_cases": [
+    "Per-tenant time budgets for APIs",
+    "Protect upstreams from slow/long-running requests",
+    "Cap streaming responses by status"
+  ]
+}

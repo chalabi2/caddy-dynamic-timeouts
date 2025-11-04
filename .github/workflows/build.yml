@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: [1.22, 1.23]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-build-${{ matrix.go-version }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-build-${{ matrix.go-version }}-
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: go mod verify
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Install xcaddy
+        run: go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+
+      - name: Build with xcaddy (request-deadline module)
+        run: xcaddy build --with github.com/chalabi2/caddy-request-deadline=.
+
+      - name: Test binary
+        run: ./caddy version
+
+      - name: List modules to verify integration
+        run: ./caddy list-modules | grep -E "http.handlers.request_deadline"
+
+      - name: Validate example Caddyfile
+        run: ./caddy validate --config examples/Caddyfile --adapter caddyfile
+
+      - name: Validate example JSON config
+        run: ./caddy validate --config examples/config.json
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: caddy-request-deadline-go${{ matrix.go-version }}
+          path: ./caddy
+          retention-days: 7

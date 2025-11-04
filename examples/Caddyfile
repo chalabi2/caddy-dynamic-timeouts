@@ -1,0 +1,40 @@
+{
+    admin localhost:2019
+}
+
+example.com {
+    route {
+        request_deadline {
+            from placeholder {http.auth.user.tier}
+            from header X-User-Tier
+            from query tier
+            default 5s
+            tiers {
+                FREE 1s
+                BASIC 3s
+                PREMIUM 5s
+                ENTERPRISE 8s
+            }
+            min_timeout 500ms
+            max_timeout 10s
+            skip {
+                websocket
+                grpc
+                methods OPTIONS
+            }
+            add_headers
+            body_default 0s
+            body_tiers {
+                PREMIUM 10s
+                ENTERPRISE 30s
+            }
+            enforce_body true
+            body_status 200 206
+        }
+
+        # Example upstream
+        reverse_proxy localhost:8080
+    }
+}
+
+
