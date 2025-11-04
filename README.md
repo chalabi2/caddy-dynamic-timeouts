@@ -1,5 +1,6 @@
 # Caddy Request Deadline
 
+[![codecov](https://codecov.io/gh/chalabi2/caddy-dynamic-timeouts/graph/badge.svg?token=W71Y605KOZ)](https://codecov.io/gh/chalabi2/caddy-dynamic-timeouts)
 [![Go Report Card](https://goreportcard.com/badge/github.com/chalabi2/caddy-request-deadline)](https://goreportcard.com/report/github.com/chalabi2/caddy-request-deadline)
 [![Go Reference](https://pkg.go.dev/badge/github.com/chalabi2/caddy-request-deadline.svg)](https://pkg.go.dev/github.com/chalabi2/caddy-request-deadline)
 
